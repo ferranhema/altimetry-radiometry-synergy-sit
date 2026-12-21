@@ -1,8 +1,10 @@
-numpy
-pandas
-scipy
-scikit-learn
-netCDF4
-tqdm
-# The SMRT model is also required. It usually requires manual installation, but if hosted on PyPI/git:
-# git+https://github.com/smrt-model/smrt.git
+# Tested with Python 3.13
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+netCDF4==1.7.4
+tqdm>=4.66
+# SMRT, pinned to the upstream commit used for the revised training set
+smrt @ git+https://github.com/smrt-model/smrt.git@9a2fd7533c58d152222868ee80f429e09c97c65a

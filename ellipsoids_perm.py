@@ -36,11 +36,11 @@ def e_ice_brine_vi(freq, sice, tice):
         tuple: (vi, e_ice, e_brine)
     """
     # Polynomial coefficients for Brine Salinity (Sb)
-    if tice >= -8.2:
+    if tice > -8.2:
         a, b, c, d = 1.725, -18.756, -0.3964, 0
-    elif tice >= -22.9:
+    elif tice > -22.9:
         a, b, c, d = 57.041, -9.929, -0.16204, -0.002396
-    elif tice >= -36.8:
+    elif tice > -36.8:
         a, b, c, d = 242.94, 1.5299, 0.0429, 0
     elif tice >= -43.2:
         a, b, c, d = 508.18, 14.535, 0.2018, 0
@@ -74,7 +74,7 @@ def e_ice_brine_vi(freq, sice, tice):
     denom = 1 + (omega_tau**2)
     
     eb_real = epsiwoo + ((eb0 - epsiwoo) / denom)
-    eb_imag = ((omega_tau * (eb0 - epsiwoo)) / denom) + (conb / (2 * 3.14159 * freq * e0_const))
+    eb_imag = ((omega_tau * (eb0 - epsiwoo)) / denom) + (conb / (6.28 * freq * e0_const))
     e_brine = complex(eb_real, eb_imag)
     
     # --- Brine Volume Fraction (Cox and Weeks, 1983) ---

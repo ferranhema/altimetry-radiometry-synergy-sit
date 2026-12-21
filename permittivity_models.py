@@ -29,7 +29,8 @@ def epsilon_snow(freq_hz, rho_snow, temp_celsius):
     # --- Real Part (EpRe) ---
     # Density-dependent mixing
     if rho_snow <= 400:
-        rho_scaled = rho_snow / 1e3
+        rho_snow = rho_snow / 1e3
+        rho_scaled = rho_snow
         ep_re = 1 + 1.599 * rho_scaled + 1.861 * rho_scaled**3
     else:
         # Mixing formula for dense snow/firn
