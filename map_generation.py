@@ -142,7 +142,7 @@ def map_generation(period, path_topaz, path_tsurf, path_smos, path_sic):
             epres.append(epre)
             epims.append(epim)
             preds_invb.append(d_retrieved_burke_solver_ep(0, i_test[i], 40, tice_test[i], sice_test[i], snp_test[i], epre, epim))
-        input_map=np.zeros((5,896,608))
+        input_map=np.zeros((7,896,608))
 
         coord_dict0 = {}
         coord_dict1 = {}

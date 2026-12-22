@@ -2,8 +2,8 @@
 """
 RF-sit training script.
 
-This script loads spatial maps of sea ice parameters, performs specific data cleaning
-(filtering, sampling, deduplication), and trains the model.
+This script loads the daily input maps written by map_generation.py, draws a random 0.5 % sample
+of the pixels and trains the model on 80 % of it (797,540 samples for the model of the paper).
 
 Usage:
     Run as a standalone script to load data and train the model.
@@ -11,6 +11,7 @@ Usage:
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import os
+import joblib
 import numpy as np
 import pandas as pd
 
@@ -82,15 +83,8 @@ def get_training_data(maps_paths):
     )
     data_train_burke['thickness'] = dice_train
     
-    # Specific Sampling and Deduplication Logic
+    # Random 0.5 % sample of all pixels of the daily maps
     data_train_burke = data_train_burke.sample(frac=0.005, random_state=42).reset_index(drop=True)
-
-    data_train_burke = data_train_burke.drop_duplicates(subset=['intensity'])
-    data_train_burke = data_train_burke.drop_duplicates(subset=['temperature'])
-    data_train_burke = data_train_burke.drop_duplicates(subset=['salinity'])
-
-    # Slice specific rows
-    data_train_burke = data_train_burke.iloc[100000:200000, :]
 
     return data_train_burke
 
@@ -117,6 +111,7 @@ if __name__ == "__main__":
     
     if not data_train.empty:
         rf_model = rf_sit_train(data_train)
+        joblib.dump(rf_model, 'rf_ep_367m.joblib')
         print("Model trained successfully.")
     else:
         print("Dataframe is empty after processing.")

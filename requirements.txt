@@ -5,6 +5,7 @@ scipy==1.18.1
 scikit-learn==1.9.1
 joblib==1.6.0
 netCDF4==1.7.4
+opencv-python==5.0.0
 tqdm>=4.66
 # SMRT, pinned to the upstream commit used for the revised training set
 smrt @ git+https://github.com/smrt-model/smrt.git@9a2fd7533c58d152222868ee80f429e09c97c65a
