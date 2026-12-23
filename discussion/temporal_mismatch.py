@@ -1,6 +1,6 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Synthetic temporal-mismatch test (Sect. 6.5, Fig. 18 of the paper).
+Synthetic temporal-mismatch test (Sect. 6.5, Fig. 19 of the paper).
 
 Gaussian noise (SD 0.5) is added to the standardized CS2 backscatter of a sample of pixels, the perturbed and the
 original backscatter go through RF-eps and RF-sit, and the absolute change of the thickness is shown by thickness
@@ -21,8 +21,8 @@ Configuration (the file of validation.py, plus a section 'temporal_mismatch'):
       grid_file:       a SMOS L3 file (latitude, longitude of the grid)
       perturbation_sd: 0.5
       rf_eps_tice_unit: K (default; RF-eps is given T in K as trained, as in retrieval.py) or degC (the units of the
-                       submitted Fig. 18)
-Writes to output_dir: fig18_temporal_mismatch.png, temporal_mismatch_by_regime.csv.
+                       submitted version of the figure)
+Writes to output_dir: fig19_temporal_mismatch.png, temporal_mismatch_by_regime.csv.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import os
@@ -129,7 +129,7 @@ def main(config_file):
     plt.legend(loc="upper left", fontsize=12)
     plt.tick_params(labelsize=11)
     plt.tight_layout()
-    plt.savefig(os.path.join(out, "fig18_temporal_mismatch.png"), dpi=300)
+    plt.savefig(os.path.join(out, "fig19_temporal_mismatch.png"), dpi=300)
 
 
 if __name__ == "__main__":

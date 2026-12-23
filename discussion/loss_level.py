@@ -1,7 +1,7 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
 Effective loss from CryoSat-2 against the loss that minimizes the thickness error (Sect. 6.2 of the paper: Table 4,
-Fig. loss_level_all, and the empirical fit of the loss against the scaled backscatter).
+Fig. 17, and the empirical fit of the loss against the scaled backscatter).
 
 For each validation dataset (SIMS, SMOSice HEM, SEM and ALS, and each BGEP autumn), on the match-ups of validation.py:
     1. RF-sit is run with a fixed permittivity (eps' = 3.9, eps'' = 0.05 to 1.0 in steps of 0.025) and the result is
@@ -27,7 +27,7 @@ The config is the one of validation.py (keys rf_eps, rf_sit, index_dir, output_d
 bgep; rf_standard and cs3smos_dir are not used). No new keys. Each section is optional; Table 4 of the paper uses all
 three with the ten BGEP autumns of Table 3.
 Writes to <output_dir>/loss_level/: matchups.npz, curves.csv, table4.csv, sign_fit.csv, summary.txt,
-loss_level_all.png and loss_level_all.pdf.
+fig17_loss_level.png and fig17_loss_level.pdf.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import datetime as dt
@@ -408,7 +408,7 @@ def main(config_file, reuse=False):
     cv.to_csv(os.path.join(out, "curves.csv"), index=False)
     sf = sign_fit(data)
     sf.to_csv(os.path.join(out, "sign_fit.csv"), index=False)
-    figure(lv, os.path.join(out, "loss_level_all"))
+    figure(lv, os.path.join(out, "fig17_loss_level"))
 
     win = lv.cost_cs2 < lv.cost_vant
     autumn = lv[lv.dataset.str.startswith("BGEP")]

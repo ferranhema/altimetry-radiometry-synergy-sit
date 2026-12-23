@@ -1,6 +1,6 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Monte Carlo uncertainty of RF-synergy, propagated through both stages (Sect. 6 of the paper).
+Monte Carlo uncertainty of RF-synergy, propagated through both stages (Sect. 6.6 of the paper).
 
 For each of n_draws draws:
     - Gaussian noise with the covariance of the scene inputs (TB, T, S, snow flag) is added to every pixel
@@ -11,7 +11,7 @@ For each of n_draws draws:
 The uncertainty combines the spread of the draw means and the mean tree spread:
     sigma = sqrt( SD over draws of the mean ^ 2 + mean over draws of the tree SD ^ 2 ).
 
-monte_carlo_rf_standard applies the same input perturbation to RF-standard (Fig. 21).
+monte_carlo_rf_standard applies the same input perturbation to RF-standard (Fig. 22).
 
 Usage:
     from uncertainty import monte_carlo_rf_synergy, monte_carlo_rf_standard
@@ -55,7 +55,7 @@ def monte_carlo_rf_synergy(rf_eps, rf_sit, z, tice, sice, tb, snow_flag, n_draws
 
 def monte_carlo_rf_standard(rf_std, tb, tice, sice, snow_flag, n_draws=100, seed=None):
     """
-    The same design for RF-standard (Fig. 21): the scene-covariance noise is added to (TB, T, S, snow flag) and the
+    The same design for RF-standard (Fig. 22): the scene-covariance noise is added to (TB, T, S, snow flag) and the
     mean and SD of the RF-standard trees are kept; sigma combines them as for RF-synergy.
 
     Args:

@@ -8,7 +8,7 @@ Regressor to retrieve sea ice L-band permittivity.
 
 Usage:
     Run as a standalone script to generate data and train the model.
-    $ python train_permittivity_model.py
+    $ python rf-eps_training.py
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import copy

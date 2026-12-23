@@ -1,6 +1,6 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Influence of non-filtered leads (Sect. 6.4 and Fig. 17 of the paper).
+Influence of non-filtered leads (Sect. 6.4 and Fig. 18 of the paper).
 
 Lead records: the ESA CryoSat-2 L2 surface classification (height_sea_ice_lead_20_ku is filled for lead records).
 Three parts:
@@ -12,7 +12,7 @@ Three parts:
                  25 km cell. Records whose backscatter is a fill value are dropped in this part (record-level analysis).
     insitu   the validation of validation.py (SMOSice, SIMS and the BGEP autumns given) repeated with the lead records
              removed from every CS2 composite; RF-synergy metrics with all records and with floe records only.
-    figure   Fig. 17 from the dec2019 output.
+    figure   Fig. 18 from the dec2019 output.
 
 Usage (from the repository root):
     python discussion/leads.py config.yaml [dec2019] [insitu] [figure]       (default: all three)
@@ -27,8 +27,8 @@ Configuration (the file of validation.py, plus a section 'leads'):
       icetype_dir:  OSI-403 ice type files (multiyear-ice hatching)
       bgep_years:   BGEP autumns of the insitu part (the paper: 2015-2020); the sections smosice, sims and bgep of the
                     validation configuration are used as they are
-Writes to output_dir: leads_dec2019.npz, leads_dec2019_summary.txt, leads_insitu_metrics.csv, fig17_leads.png,
-fig17_leads_numbers.txt.
+Writes to output_dir: leads_dec2019.npz, leads_dec2019_summary.txt, leads_insitu_metrics.csv, fig18_leads.png,
+fig18_leads_numbers.txt.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import datetime as dt
@@ -179,7 +179,7 @@ def insitu(cfg):
     print(f"largest change of the RF-synergy MAE (floe - all): {np.max(np.abs(d['floe'] - d['all'])):.3f} m", flush=True)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 def figure(cfg):
-    """Fig. 17: (a) lead fraction per 25 km cell, (b) mean backscatter by lead-fraction class, (c) thickness change."""
+    """Fig. 18: (a) lead fraction per 25 km cell, (b) mean backscatter by lead-fraction class, (c) thickness change."""
     import cmocean as cmo
     import matplotlib
     matplotlib.use("Agg")
@@ -243,8 +243,8 @@ def figure(cfg):
     cc.set_title("(c)", loc="left", fontsize=13)
     fig.tight_layout(w_pad=3)
     ax.legend(handles=[myi_patch()], loc="upper center", bbox_to_anchor=(0.5, -0.02), frameon=False, fontsize=11)
-    fig.savefig(os.path.join(out, "fig17_leads.png"), dpi=300, bbox_inches="tight")
-    with open(os.path.join(out, "fig17_leads_numbers.txt"), "w") as fh:
+    fig.savefig(os.path.join(out, "fig18_leads.png"), dpi=300, bbox_inches="tight")
+    with open(os.path.join(out, "fig18_leads_numbers.txt"), "w") as fh:
         fh.write("\n".join(L) + "\n")
     print("\n".join(L), flush=True)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#

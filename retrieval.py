@@ -2,7 +2,7 @@
 """
 RF-synergy retrieval of thin sea ice thickness for one SMOS day.
 
-Chain (Sect. 3 of the paper):
+Chain (Sects 2.2 and 4 of the paper):
     1. CryoSat-2 L2 backscatter (sig0_1_20_ku at the POCA location) over the chosen window.
     2. Linear (Delaunay) interpolation in latitude/longitude onto the SMOS EASE grid, gaps set to 0,
        2-D bilateral filter (diameter 9 pixels, sigmaColor 10, sigmaSpace 10), negative values set to 0.

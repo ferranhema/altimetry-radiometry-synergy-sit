@@ -1,0 +1,107 @@
+# Example configuration for validation.py, maps.py and the scripts in discussion/.
+# Copy it to config.yaml and replace the /path/to/... entries. Every script reads only the sections it needs.
+
+# Models (published with the release on Zenodo, see README) and common inputs
+rf_eps: /path/to/models/rf_ep_sig.joblib           # RF-eps: backscatter, T (K), S -> eps', eps''
+rf_sit: /path/to/models/rf_ep_367m.joblib          # RF-sit: TB, T (degC), S, snow flag, eps', eps'' -> SIT
+rf_standard: /path/to/models/rf_367m.joblib        # RF-standard (optional): TB, T, S, snow flag -> SIT
+index_dir: /path/to/indexs                         # indexs_topaz.csv, indexs_tsurf.csv, indexs_sic.csv (indexs_regrid.py)
+cs3smos_dir: /path/to/cs3smos/v300                 # optional: weekly AWI CS2SMOS v3.00 files (CS3SMOS column of the tables)
+output_dir: ./output
+
+# ---------------------------------------------------------------------------------------------------------------------
+# validation.py: Tables 1-3 and points tables for figures.py (Figs 11-13) and discussion/scatterplots.py (Figs 15-16)
+# ---------------------------------------------------------------------------------------------------------------------
+smosice:                                           # Table 1, SMOSice campaign, 22 March 2014
+  day: "2014-03-22"
+  gridded_dir: /path/to/Gridded_Validation_data_v33   # subfolders HEM, SEM, ALS with the gridded in situ files
+  smos_file: /path/to/SMOS_Icethickness_v3.3_north_20140322.nc
+  topaz_file: /path/to/20140322_dm-12km-NERSC-MODEL-TOPAZ4B-ARC-RAN.fv2.0.nc
+  tsurf_file: /path/to/20140322120000-DMI-L4_GHRSST-STskin-DMI_OI-ARC_IST-v02.0-fv01.0.nc
+  cs2_folder: /path/to/cs2/201403                  # CS2 L2 files of the 15-day window
+
+sims:                                              # Table 2, SIMS 2025 (data available on request from the authors)
+  simsval_csv: /path/to/SIMSData_SIMSVAL_decimal.csv
+  polaris_csv: /path/to/SIMSData_POLARIS_decimal.csv
+  smos_dir: /path/to/sims/smos                     # daily files; paired with the in situ days by the date in the name
+  topaz_dir: /path/to/sims/topaz
+  tsurf_dir: /path/to/sims/tsurf
+  cs2_folder: /path/to/sims/cs2
+
+bgep:                                              # Table 3, BGEP moorings A, B and D, 15 October to 31 December
+  years:                                           # the paper uses 2010-2012 and 2014-2020; one entry per autumn
+    "2019":
+      smos_dir: /path/to/smos_sit/20191015_20191231       # daily SMOS L3 files
+      sic_dir: /path/to/sic_osisaf/20191015_20191231      # daily OSI SAF SIC files
+      topaz_file: /path/to/cmems_mod_arc_phy_my_topaz4_P1D-m_20191015_20191231.nc
+      tsurf_file: /path/to/cmems_obs_si_arc_phy_my_L4-DMIOI_P1D-m_20191015_20191231.nc
+      cs2_folders:                                 # the five CS2 windows of the autumn, in time order
+        - /path/to/cs2/2019/20191015_20191031
+        - /path/to/cs2/2019/20191101_20191115
+        - /path/to/cs2/2019/20191116_20191130
+        - /path/to/cs2/2019/20191201_20191215
+        - /path/to/cs2/2019/20191216_20191231
+      dailyn:                                      # BGEP daily draft files (comma separated, draft in the second
+        a: /path/to/uls19a_dailyn.dat              # column, first row = 15 October)
+        b: /path/to/uls19b_dailyn.dat
+        d: /path/to/uls19d_dailyn.dat
+      moorings:                                    # [lat, lon] of each mooring for that autumn
+        a: [75.0001317, -149.9994327]
+        b: [78.0036783, -149.96381]
+        d: [74.00313, -140.0029967]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# maps.py: Figs 10, 14 and 22 (7 December 2019)
+# ---------------------------------------------------------------------------------------------------------------------
+maps:
+  day: "2019-12-07"
+  smos_file: /path/to/SMOS_Icethickness_v3.3_north_20191207.nc
+  sic_file: /path/to/ice_conc_nh_polstere-100_multi_201912071200.nc
+  topaz_file: /path/to/cmems_mod_arc_phy_my_topaz4_P1D-m_20191015_20191231.nc   # record of the day selected by date
+  tsurf_file: /path/to/cmems_obs_si_arc_phy_my_L4-DMIOI_P1D-m_20191015_20191231.nc
+  cs2_folder: /path/to/cs2/1920/20191201_20191215
+  cs3smos_file: /path/to/W_XX-ESA,SMOS_CS2_S3A_S3B,NH_12P5KM_EASE2_20191204_20191210_r_v300_01_l4sit.nc
+  icetype_file: /path/to/ice_type_nh_polstere-100_multi_201912071200.nc          # OSI-403-c
+  iceconc_file: /path/to/ice_conc_nh_polstere-100_multi_201912071200.nc          # OSI-401-b (Fig. 14)
+  n_draws: 100                                     # Monte Carlo draws
+  seed: 20191207
+  cs2_drop_fill: true                              # drop CS2 records whose backscatter is a fill value (see README)
+
+# ---------------------------------------------------------------------------------------------------------------------
+# discussion/loss_level.py (Sect. 6.2, Table 4, Fig. 17): uses the sections smosice, sims and bgep above, no new keys
+# discussion/scatterplots.py (Figs 15-16): reads the points tables of validation.py, no configuration
+# ---------------------------------------------------------------------------------------------------------------------
+
+# discussion/leads.py (Sect. 6.4, Fig. 18); the insitu part also uses smosice, sims and bgep
+leads:
+  day: "2019-12-07"
+  cs2_folder: /path/to/cs2/1920/20191201_20191215
+  smos_file: /path/to/SMOS_Icethickness_v3.3_north_20191207.nc
+  sic_file: /path/to/ice_conc_nh_polstere-100_multi_201912071200.nc
+  topaz_file: /path/to/cmems_mod_arc_phy_my_topaz4_P1D-m_20191015_20191231.nc
+  tsurf_file: /path/to/cmems_obs_si_arc_phy_my_L4-DMIOI_P1D-m_20191015_20191231.nc
+  ease25_file: /path/to/W_XX-ESA,SMOS_CS2,NH_25KM_EASE2_20191203_20191209_r_v206_01_l4sit.nc   # CS2SMOS v2.06, 25 km
+  icetype_dir: /path/to/osisaf_icetype             # OSI-403-c files, directly or in YYYY subfolders
+  bgep_years: [2015, 2016, 2017, 2018, 2019, 2020]
+
+# discussion/temporal_mismatch.py (Sect. 6.5, Fig. 19)
+temporal_mismatch:
+  cs2_roots:                                       # one subfolder per CS2 window; a missing folder is skipped
+    - /path/to/cs2/1920
+  input_maps:                                      # RF-sit input maps of map_generation.py (input_YYYYMMDD.npy)
+    - /path/to/input_maps/1920
+  grid_file: /path/to/SMOS_Icethickness_v3.3_north_20140322.nc   # any SMOS L3 file (grid latitude and longitude)
+  perturbation_sd: 0.5
+  rf_eps_tice_unit: K                              # K as trained (paper); degC reproduces the submitted figure
+
+# discussion/drift.py (Sect. 6.5, Figs 20-21)
+drift:
+  day: "2019-12-15"                                # target day (12:00 UTC)
+  window_start: "2019-12-01"
+  cs2_folder: /path/to/cs2/1920/20191201_20191215
+  smos_file: /path/to/SMOS_Icethickness_v3.3_north_20191215.nc
+  sic_file: /path/to/ice_conc_nh_polstere-100_multi_201912151200.nc
+  topaz_file: /path/to/cmems_mod_arc_phy_my_topaz4_P1D-m_20191015_20191231.nc
+  tsurf_file: /path/to/cmems_obs_si_arc_phy_my_L4-DMIOI_P1D-m_20191015_20191231.nc
+  drift_dir: /path/to/osisaf_drift                 # OSI-405-c files, from 30 November to 14 December 2019
+  icetype_dir: /path/to/osisaf_icetype

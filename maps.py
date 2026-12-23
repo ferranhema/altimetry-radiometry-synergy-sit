@@ -1,6 +1,6 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Maps of 7 December 2019 (Figs 10, 14 and 21 of the paper).
+Maps of 7 December 2019 (Figs 10, 14 and 22 of the paper).
 
 The scene is built with the validation chain (retrieval.py): CS2 composite of 1-15 December 2019, auxiliary inputs
 paired with the SMOS day by date and regridded with the index files, domain TB >= 0, SMOS SIT >= 0, SIC > 0 and the
@@ -11,7 +11,7 @@ the product's sea_ice_thickness_uncertainty. Multiyear ice (OSI-403, ice_type 3)
 
     Fig. 10  2 x 5: AWI/ESA, RF-standard, CS3SMOS and RF-synergy SIT, SMOS TB; scaled CS2 backscatter, eps', eps'', T, S
     Fig. 14  OSI-403 ice type and OSI-401 ice concentration (linear interpolation), where the SMOS SIT is above 0
-    Fig. 21  4 x 2: SIT and uncertainty of AWI/ESA, RF-standard, CS3SMOS and RF-synergy
+    Fig. 22  4 x 2: SIT and uncertainty of AWI/ESA, RF-standard, CS3SMOS and RF-synergy
 
 Usage:
     python maps.py config.yaml          (top-level keys rf_eps, rf_sit, rf_standard, index_dir, output_dir; section maps)
@@ -19,7 +19,7 @@ Usage:
 Section maps: day (2019-12-07), smos_file, sic_file, topaz_file, tsurf_file (files that contain the day), cs2_folder
 (L2 files of 1-15 December 2019), cs3smos_file, icetype_file (OSI-403), iceconc_file (OSI-401), n_draws (100), seed,
 cs2_drop_fill (default true: CS2 records with fill values removed, as for the maps of the paper; see read_cs2_sigma0).
-Writes fig10_vars_maps.png, fig14_ice_type_conc_maps.png, fig21_uncertainty.png and maps_summary.txt.
+Writes fig10_vars_maps.png, fig14_ice_type_conc_maps.png, fig22_uncertainty.png and maps_summary.txt.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import datetime as dt
@@ -159,7 +159,7 @@ def fig14(path, lat, lon, ice_type, ice_conc, mask):
     plt.close(fig)
 
 
-def fig21(path, lat, lon, rows, myi):
+def fig22(path, lat, lon, rows, myi):
     """rows: list of (product, SIT, uncertainty, how the uncertainty is obtained), all masked."""
     import cmocean as cmo
     import matplotlib.pyplot as plt
@@ -214,7 +214,7 @@ def main(config_file):
     sit = {"AWI/ESA": msk(sit_awi), "RF-standard": msk(g_std), "CS3SMOS": msk(sit_cs3), "RF-synergy": msk(g_syn)}
 
     fig10(os.path.join(out, "fig10_vars_maps.png"), lat, lon, sit, var, myi)
-    fig21(os.path.join(out, "fig21_uncertainty.png"), lat, lon,
+    fig22(os.path.join(out, "fig22_uncertainty.png"), lat, lon,
           [("AWI/ESA", sit["AWI/ESA"], msk_u(unc_awi, sit_awi), "product uncertainty"),
            ("RF-standard", sit["RF-standard"], msk(g_sig_std), "Monte Carlo"),
            ("CS3SMOS", sit["CS3SMOS"], msk_u(unc_cs3, sit_cs3), "product uncertainty"),

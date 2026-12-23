@@ -1,6 +1,6 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Temporal mismatch under observed ice drift (Sect. 6.5, Figs 19 and 20 of the paper).
+Temporal mismatch under observed ice drift (Sect. 6.5, Figs 20 and 21 of the paper).
 
 Target: 15 December 2019 12:00 UTC, the last day of the 1-15 December CS2 window. Each CS2 record of the window is
 moved from its acquisition time (time_20_ku) to the target along the daily EUMETSAT OSI SAF OSI-405-c drift fields:
@@ -18,14 +18,14 @@ Configuration (the file of validation.py, plus a section 'drift'):
     drift:
       cs2_folder:   CS2 L2 files of 1-15 December 2019
       day:          "2019-12-15" (target day; the target time is 12:00 UTC)
-      window_start: "2019-12-01" (first day of the CS2 window; Fig. 19 averages the drift files starting on
+      window_start: "2019-12-01" (first day of the CS2 window; Fig. 20 averages the drift files starting on
                     window_start ... day)
       smos_file, sic_file, topaz_file, tsurf_file:   inputs of the target day (TOPAZ and DMI record selected by date)
       drift_dir:    OSI-405-c files (ice_drift_nh_polstere-625_multi-oi_<start>-<end>.nc), at least from the day
                     before window_start to the day before the target
       icetype_dir:  OSI-403 ice type files (multiyear-ice hatching)
 Writes to output_dir: drift_records.npz, drift_sit_maps.npz, drift_dsit_by_regime.csv, drift_summary.txt,
-fig19_drift.png, fig20_drift_maps.png.
+fig20_drift.png, fig21_drift_maps.png.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import datetime as dt
@@ -172,7 +172,7 @@ def step_chain(cfg):
     print("\n".join(lines), flush=True)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 def step_figures(cfg):
-    """Fig. 19 (mean drift of the window and |Delta SIT| by regime) and Fig. 20 (maps of the target day)."""
+    """Fig. 20 (mean drift of the window and |Delta SIT| by regime) and Fig. 21 (maps of the target day)."""
     import cartopy.crs as ccrs
     import cmocean as cmo
     import matplotlib
@@ -195,7 +195,7 @@ def step_figures(cfg):
                                  globe=ccrs.Globe(semimajor_axis=6378273.0, semiminor_axis=6356889.44891))
     pc = ccrs.PlateCarree()
 
-    # Fig. 19: Eulerian mean of the daily drift over the window (48 h files / 2) and |Delta SIT| by regime
+    # Fig. 20: Eulerian mean of the daily drift over the window (48 h files / 2) and |Delta SIT| by regime
     dxs, dys = [], []
     for k, f in sorted(drift_files(dc["drift_dir"]).items()):
         if start <= k <= day:
@@ -227,10 +227,10 @@ def step_figures(cfg):
     ax2.legend(loc="upper left", fontsize=12)
     fig.tight_layout()
     fig.legend(handles=[myi_patch()], loc="upper center", fontsize=13, frameon=False, bbox_to_anchor=(0.2, 0.02))
-    fig.savefig(os.path.join(out, "fig19_drift.png"), dpi=300, bbox_inches="tight")
+    fig.savefig(os.path.join(out, "fig20_drift.png"), dpi=300, bbox_inches="tight")
     plt.close(fig)
 
-    # Fig. 20: uncorrected, drift-corrected and difference
+    # Fig. 21: uncorrected, drift-corrected and difference
     a[a <= 0.001] = np.nan
     b[b <= 0.001] = np.nan
     fig = plt.figure(figsize=(20, 7), dpi=300)
@@ -251,7 +251,7 @@ def step_figures(cfg):
     cb = fig.colorbar(m, ax=ax, shrink=0.8, pad=0.05, orientation="horizontal", extend="both")
     cb.set_label(r"$\Delta$SIT (m)", fontsize=14)
     fig.legend(handles=[myi_patch()], loc="lower center", ncol=1, fontsize=13, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.savefig(os.path.join(out, "fig20_drift_maps.png"), dpi=300, bbox_inches="tight")
+    fig.savefig(os.path.join(out, "fig21_drift_maps.png"), dpi=300, bbox_inches="tight")
     plt.close(fig)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 if __name__ == "__main__":
