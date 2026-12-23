@@ -129,6 +129,10 @@ BGEP daily draft files (`*_dailyn.dat`) are read as comma-separated rows with th
 * **Numerical differences.** The backscatter is standardized in float64. Against the figures of the paper this changes the RF-synergy thickness of 1 to 2 of the 55,895 pixels of the 7 December 2019 map (at most 0.028 m). The Monte Carlo uncertainties agree statistically, not pixel by pixel, because the random streams differ.
 * **Not included.** The ten-autumn young-ice analysis quoted in Sect. 6.4 (Spearman 0.83-0.88, R² 0.70/0.71) is available on request.
 
+## License
+
+The code is released under the MIT License (see `LICENSE`). The trained models on Zenodo are released under CC BY 4.0.
+
 ---
 
 ### DISCLAIMER
