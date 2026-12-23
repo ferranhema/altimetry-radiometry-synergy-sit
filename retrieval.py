@@ -39,22 +39,28 @@ SMOS_SHAPE = (896, 608)
 RF_EPS_FEATURES = ["backscatter", "tice", "sice"]
 RF_SIT_FEATURES = ["intensity", "temperature", "salinity", "snow presence", "epsilon real", "epsilon imaginary"]
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
-def read_cs2_sigma0(folder):
+def read_cs2_sigma0(folder, drop_fill=False):
     """
     Reads every CryoSat-2 L2 netCDF file in a folder and returns the records with finite
     POCA latitude, longitude and backscatter.
 
+    Args:
+        folder: folder with the L2 files
+        drop_fill: if True, values flagged by the _FillValue of the file (sig0 -32768) are removed. The default keeps
+                   them, as the processing of the paper's tables did; the maps of 7 December 2019 (Figs 10 and 21)
+                   were made with drop_fill=True.
     Returns:
         lat, lon, sig0 (1-D arrays, sig0 in dB)
     """
+    read = (lambda v: np.ma.filled(v[:].astype(float), np.nan)) if drop_fill else np.array
     lats, lons, sig0s = [], [], []
     for f in sorted(os.listdir(folder)):
         if not f.endswith(".nc"):
             continue
         with nc.Dataset(os.path.join(folder, f)) as ds:
-            lat = np.array(ds["lat_poca_20_ku"])
-            lon = np.array(ds["lon_poca_20_ku"])
-            sig0 = np.array(ds["sig0_1_20_ku"])
+            lat = read(ds["lat_poca_20_ku"])
+            lon = read(ds["lon_poca_20_ku"])
+            sig0 = read(ds["sig0_1_20_ku"])
         ok = np.isfinite(lat) & np.isfinite(lon) & np.isfinite(sig0)
         lats.append(lat[ok])
         lons.append(lon[ok])

@@ -1,9 +1,9 @@
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 """
-Permittivity models for snow and sea water.
+Permittivity models for snow, sea water and first-year sea ice.
 
 This library contains empirical models to compute the complex permittivity 
-of snow and sea water based on frequency, temperature, and physical properties.
+of snow, sea water and sea ice based on frequency, temperature, and physical properties.
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import numpy as np
@@ -138,4 +138,23 @@ def epsilon_water(freq_hz, temp_celsius, salinity_psu):
     ep_im = ep_im_debye + ep_im_cond
     
     return ep_re, ep_im
+
+
+def epsilon_vant_ice(S, T):
+    """Vant et al. (1978) permittivity of first-year sea ice from salinity S and temperature T (degC), with the brine
+    volume of Cox and Weeks (1983). Returns (eps', eps'')."""
+    rho_ice = 0.917 - 0.1404*(10**-3)*T     # Mg/m^3, pure ice (Pounder, 1965)
+    if T > -2:
+        a1, b1, c1, d1 = -0.041221, -18.407, 0.58402, 0.21454
+        a2, b2, c2, d2 = 0.090312, -0.016111, 1.2291*(10**-4), 1.3603*(10**-4)
+    elif T >= -22.9:
+        a1, b1, c1, d1 = -4.732, -22.45, -0.6397, -0.01074
+        a2, b2, c2, d2 = 0.08903, -0.01763, -5.330*(10**-4), -8.801*(10**-6)
+    else:
+        a1, b1, c1, d1 = 9899, 1309, 55.27, 0.7160
+        a2, b2, c2, d2 = 8.547, 1.089, 0.04518, 5.819*(10**-4)
+    F1 = a1 + b1*T + c1*(T**2) + d1*(T**3)
+    F2 = a2 + b2*T + c2*(T**2) + d2*(T**3)
+    Vb = (rho_ice*S)/(F1-rho_ice*S*F2)
+    return 3.1 + 0.0084*Vb*(10**3), 0.037 + 0.00445*Vb*(10**3)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#

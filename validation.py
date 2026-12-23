@@ -12,7 +12,9 @@ weekly) and RF-synergy (retrieval.py). Metrics: Pearson r, MAE and bias, each pr
 
 Usage:
     python validation.py config.yaml        (sections smosice, sims, bgep; see config.example.yaml)
-Writes points_<dataset>.csv (one row per match-up) and table_<dataset>.csv (metrics) to the output folder.
+Writes points_<dataset>.csv (one row per match-up) and table_<dataset>.csv (metrics) to the output folder. For SMOSice
+and SIMS the points also hold the RF-synergy covariates at the match-ups (COVARIATES: eps', eps'', scaled backscatter,
+T in degC, S), used by the scatter plots of Figs 15-16 (discussion/scatterplots.py).
 """
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 import datetime as dt
@@ -31,6 +33,7 @@ from retrieval import (SMOS_SHAPE, grid_sigma0, read_cs2_sigma0, read_smos, read
                        regrid_nearest, rf_standard, rf_synergy, scene_inputs, to_map)
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 PRODUCTS = ["AWI/ESA", "RF-standard", "CS3SMOS", "RF-synergy"]
+COVARIATES = ["eps_real", "eps_imag", "z", "tice", "sice"]     # RF-synergy inputs and permittivity at the match-ups
 DRAFT_TO_THICKNESS = 1.136      # BGEP ice draft to thickness
 SIT_MAX_BGEP = 1.0              # BGEP: growth period, in situ thickness below 1 m
 CS2_WINDOW_DAYS = 16            # BGEP: the CS2 composite changes every 16 days from 15 October (5 windows)
@@ -133,7 +136,8 @@ def add_cs3smos(points, folder, target_start_of_row, no_sea_ice_zero=False):
 # SMOSice 2014
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------#
 def smosice_cells(gridded_dir, lat, lon):
-    """Non-empty cells of every top-level gridded file (sea_ice_thickness) in the HEM, SEM and ALS folders."""
+    """Non-empty cells of every top-level gridded file (sea_ice_thickness) in the HEM, SEM and ALS folders, with the
+    name of their file."""
     out = {}
     for inst in ("HEM", "SEM", "ALS"):
         rows = []
@@ -144,7 +148,7 @@ def smosice_cells(gridded_dir, lat, lon):
             with nc.Dataset(p) as ds:
                 s = np.array(ds["sea_ice_thickness"][0])
             r, c = np.where(~np.isnan(s))
-            rows.append(pd.DataFrame({"row": r, "col": c, "sit_insitu": s[r, c], "lat": lat[r, c], "lon": lon[r, c]}))
+            rows.append(pd.DataFrame({"file": f, "row": r, "col": c, "sit_insitu": s[r, c], "lat": lat[r, c], "lon": lon[r, c]}))
         out[inst] = pd.concat(rows, ignore_index=True)
     return out
 
@@ -162,15 +166,17 @@ def validate_smosice(cfg, rf_eps, rf_sit, rf_std=None):
     tsurf = regrid_nearest(tsurf, os.path.join(idx, "indexs_tsurf.csv"), "tsurf")
     inp = scene_inputs(tb, sit_smos, lat, lon, sss, sit_t, snow, tsurf, grid_sigma0(*read_cs2_sigma0(cfg["cs2_folder"]), lat, lon))
     m = inp["mask"]
-    prods = {"AWI/ESA": sit_smos[m], "RF-synergy": rf_synergy(rf_eps, rf_sit, inp["z"], inp["tice"], inp["sice"], inp["tb"], inp["snow_flag"])[0]}
+    syn, eps_re, eps_im = rf_synergy(rf_eps, rf_sit, inp["z"], inp["tice"], inp["sice"], inp["tb"], inp["snow_flag"])
+    prods = {"AWI/ESA": sit_smos[m], "RF-synergy": syn}
     if rf_std is not None:
         prods["RF-standard"] = rf_standard(rf_std, inp["tb"], inp["tice"], inp["sice"], inp["snow_flag"])
+    covs = dict(zip(COVARIATES, (eps_re, eps_im, inp["z"], inp["tice"], inp["sice"])))
     pts = np.column_stack((lat[m], lon[m]))
     frames = []
     for inst, c in smosice_cells(cfg["gridded_dir"], lat, lon).items():
         q = np.column_stack((c.lat, c.lon))
         d = pd.DataFrame({"group": f"SMOSice {inst}", "day": cfg["day"], "lat": c.lat, "lon": c.lon, "sit_insitu": c.sit_insitu})
-        for name, v in prods.items():
+        for name, v in {**prods, **covs}.items():
             d[name] = griddata(pts, v, q, method="linear")
         frames.append(d)
     points = pd.concat(frames, ignore_index=True)
@@ -239,9 +245,13 @@ def validate_sims(cfg, rf_eps, rf_sit, rf_std=None):
         r, c = r[keep], c[keep]
         if len(r) == 0:
             continue
-        syn = rf_synergy(rf_eps, rf_sit, inp["z"], inp["tice"], inp["sice"], inp["tb"], inp["snow_flag"])[0]
+        syn, eps_re, eps_im = rf_synergy(rf_eps, rf_sit, inp["z"], inp["tice"], inp["sice"], inp["tb"], inp["snow_flag"])
         d = pd.DataFrame({"group": "SIMS", "day": day.isoformat(), "lat": lat[r, c], "lon": lon[r, c], "sit_insitu": grid[r, c],
                           "AWI/ESA": sit_smos[r, c], "RF-synergy": to_map(inp["mask"], syn, median=True)[r, c]})
+        for name, v in zip(COVARIATES, (eps_re, eps_im, inp["z"], inp["tice"], inp["sice"])):      # unfiltered, at the cells
+            g = np.full(SMOS_SHAPE, np.nan)
+            g[inp["mask"]] = v
+            d[name] = g[r, c]
         if rf_std is not None:
             std = rf_standard(rf_std, inp["tb"], inp["tice"], inp["sice"], inp["snow_flag"])
             d["RF-standard"] = to_map(inp["mask"], std)[r, c]

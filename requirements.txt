@@ -8,6 +8,11 @@ matplotlib==3.11.2
 netCDF4==1.7.4
 opencv-python==5.0.0
 pyyaml==6.0.3
+# Maps and Discussion figures
+cartopy==0.26.0
+cmocean==4.0.3
+pyproj==3.8.0
+seaborn==0.13.2
 tqdm>=4.66
 # SMRT, pinned to the upstream commit used for the revised training set
 smrt @ git+https://github.com/smrt-model/smrt.git@9a2fd7533c58d152222868ee80f429e09c97c65a
