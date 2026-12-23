@@ -1,7 +1,7 @@
 # Example configuration for validation.py, maps.py and the scripts in discussion/.
 # Copy it to config.yaml and replace the /path/to/... entries. Every script reads only the sections it needs.
 
-# Models (published with the release on Zenodo, see README) and common inputs
+# Models (Zenodo, https://doi.org/10.5281/zenodo.25563042) and common inputs
 rf_eps: /path/to/models/rf_ep_sig.joblib           # RF-eps: backscatter, T (K), S -> eps', eps''
 rf_sit: /path/to/models/rf_ep_367m.joblib          # RF-sit: TB, T (degC), S, snow flag, eps', eps'' -> SIT
 rf_standard: /path/to/models/rf_367m.joblib        # RF-standard (optional): TB, T, S, snow flag -> SIT

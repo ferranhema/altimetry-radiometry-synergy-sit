@@ -85,7 +85,7 @@ pip install -r requirements.txt
 
 `requirements.txt` installs SMRT from the upstream commit used for the revised training set. The mixing formula of the training simulations is in `smrt_local_mods.py`, so SMRT does not need to be modified.
 
-The trained models (`rf_ep_sig.joblib` for RF-eps, `rf_ep_367m.joblib` for RF-sit, `rf_367m.joblib` for RF-standard) are published on Zenodo with the release: DOI to be added.
+The trained models (`rf_ep_sig.joblib` for RF-eps, `rf_ep_367m.joblib` for RF-sit, `rf_367m.joblib` for RF-standard) are published on Zenodo: https://doi.org/10.5281/zenodo.25563042
 
 ## Reproducing the paper
 
@@ -131,7 +131,7 @@ BGEP daily draft files (`*_dailyn.dat`) are read as comma-separated rows with th
 
 ## License
 
-The code is released under the MIT License (see `LICENSE`). The trained models on Zenodo are released under CC BY 4.0.
+The code is released under the MIT License (see `LICENSE`). The trained models on Zenodo (https://doi.org/10.5281/zenodo.25563042) are released under CC BY 4.0.
 
 ---
 
